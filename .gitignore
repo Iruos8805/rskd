@@ -1,0 +1,14 @@
+data/
+outputs/
+experiments/
+
+.venv/
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+.env
+.env.*
