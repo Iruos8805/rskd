@@ -1,0 +1,14 @@
+name: MOT17
+root: ${hydra:runtime.cwd}/data
+
+labels_dir: ${dataset.root}/train
+videos_dir: ${dataset.root}/videos
+
+splits:
+  tuning:
+    stationary: MOT17-02-FRCNN
+    moving: MOT17-05-FRCNN
+
+  testing:
+    stationary: MOT17-04-FRCNN
+    moving: MOT17-10-FRCNN
