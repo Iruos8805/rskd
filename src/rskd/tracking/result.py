@@ -1,3 +1,4 @@
+from collections import defaultdict
 from dataclasses import dataclass
 
 from rskd.geometry.bbox import BoundingBox
@@ -21,3 +22,14 @@ class TrackingResult:
             track_id=track.track_id,
             bbox=track.bbox,
         )
+
+def group_results_by_frame(
+    results: tuple[TrackingResult, ...],
+) -> dict[int, list[TrackingResult]]:
+
+    grouped: dict[int, list[TrackingResult]] = defaultdict(list)
+
+    for result in results:
+        grouped[result.frame_id].append(result)
+
+    return dict(grouped)
