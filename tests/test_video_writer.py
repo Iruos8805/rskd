@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from rskd.video.writer import open_video_writer
 from rskd.video.metadata import load_video_info
+from rskd.video.writer import open_video_writer
 
 
 def test_write_video(tmp_path):
@@ -36,11 +36,10 @@ def test_write_video(tmp_path):
     ]
 )
 def test_invalid_parameters(tmp_path, fps, width, height):
-    with pytest.raises(ValueError):
-        with open_video_writer(
-            tmp_path / "output.mp4",
-            fps,
-            width,
-            height
-        ):
-            pass
+    with pytest.raises(ValueError), open_video_writer(
+        tmp_path / "output.mp4",
+        fps,
+        width,
+        height
+    ):
+        pass
