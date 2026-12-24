@@ -1,0 +1,5 @@
+name: baseline
+
+min_iou: 0.3
+min_hits: 3
+max_age: 30

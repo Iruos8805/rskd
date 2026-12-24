@@ -1,5 +1,7 @@
 defaults:
   - dataset: mot17
+  - tracker: baseline
+  - experiment: baseline
   - _self_
 
 seed: 42
