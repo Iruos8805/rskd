@@ -1,7 +1,7 @@
 from pathlib import Path
-from shutil import copyfile
 
 from rskd.app.execution import ProgressCallback
+from rskd.video.encoding import encode_for_browser
 
 
 def process_video(
@@ -10,9 +10,9 @@ def process_video(
 ) -> str:
     report_progress(10.0)
 
-    output_path = input_path.parent / "result.video"
+    output_path = input_path.parent / "result.mp4"
 
-    copyfile(input_path, output_path)
+    encode_for_browser(input_path, output_path)
 
     report_progress(90.0)
 

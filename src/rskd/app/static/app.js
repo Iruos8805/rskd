@@ -53,3 +53,147 @@ input.addEventListener("change", () => {
     error.hidden = true;
     status.textContent = "INPUT RECORD SELECTED.";
 });
+
+
+const submitButton = document.getElementById("submit-button");
+const outputPreview = document.getElementById("output-preview");
+const progress = document.getElementById("progress");
+const download = document.getElementById("download");
+
+function setState(state, message) {
+    document.body.dataset.state = state;
+    status.textContent = message;
+}
+
+function resetResult() {
+    progress.value = 0;
+
+    outputPreview.pause();
+    outputPreview.removeAttribute("src");
+    outputPreview.load();
+
+    download.hidden = true;
+    download.removeAttribute("href");
+
+    error.hidden = true;
+    error.textContent = "";
+}
+
+function sleep(milliseconds) {
+    return new Promise(resolve => {
+        setTimeout(resolve, milliseconds);
+    });
+}
+
+async function requestJSON(url, options = {}) {
+    const response = await fetch(url, options);
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error(`Invalid server response (${response.status})`);
+    }
+
+    if (!response.ok) {
+        const message = typeof data.detail === "string"
+            ? data.detail
+            : `Request failed (${response.status})`;
+
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+async function pollJob(jobId) {
+    const deadline = Date.now() + 10 * 60 * 1000;
+
+    while (Date.now() < deadline) {
+        const job = await requestJSON(
+            `/jobs/${encodeURIComponent(jobId)}`
+        );
+
+        progress.value = job.progress;
+
+        if (job.status === "completed") {
+            if (!job.result_url) {
+                throw new Error("Result URL missing");
+            }
+
+            return job;
+        }
+
+        if (job.status === "failed") {
+            throw new Error(job.error || "Processing failed");
+        }
+
+        if (job.status === "queued") {
+            setState("processing", "RECORD QUEUED...");
+        } else if (job.status === "processing") {
+            setState(
+                "processing",
+                `PROCESSING RECORD... ${Math.round(job.progress)}%`
+            );
+        } else {
+            throw new Error("Unknown job status");
+        }
+
+        await sleep(1000);
+    }
+
+    throw new Error("Timed out waiting for the result");
+}
+
+async function submitVideo() {
+    const file = input.files[0];
+
+    if (!file) return;
+
+    submitButton.disabled = true;
+    input.disabled = true;
+
+    resetResult();
+
+    try {
+        setState("processing", "TRANSMITTING RECORD...");
+
+        const form = new FormData();
+        form.append("file", file);
+
+        const created = await requestJSON("/uploads", {
+            method: "POST",
+            body: form
+        });
+
+        const job = await pollJob(created.job_id);
+
+        outputPreview.src = job.result_url;
+
+        download.href = job.result_url;
+        download.download = "processed-record.mp4";
+        download.hidden = false;
+
+        progress.value = 100;
+
+        setState("completed", "RECORD PROCESSING COMPLETE.");
+
+    } catch (exception) {
+        error.textContent = exception.message;
+        error.hidden = false;
+
+        setState("failed", "RECORD PROCESSING FAILED.");
+
+    } finally {
+        input.disabled = false;
+        submitButton.disabled = !input.files.length;
+    }
+}
+
+input.addEventListener("change", () => {
+    resetResult();
+    submitButton.disabled = !input.files.length;
+});
+
+submitButton.addEventListener("click", submitVideo);

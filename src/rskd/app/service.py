@@ -47,6 +47,11 @@ def health():
 
 
 @app.post(
+    "/track",
+    response_model=JobCreated,
+    status_code=202,
+)
+@app.post(
     "/uploads",
     response_model=JobCreated,
     status_code=202,
@@ -100,45 +105,13 @@ def upload_video(file: UploadFile):
             detail="Processing queue is full",
         ) from exc
 
-    try:
-        app.state.worker.submit(
-            lambda: execute_job(
-                registry,
-                job.job_id,
-                lambda report: process_video(input_path, report),
-            )
-        )
-
-    except Full as exc:
-        registry.fail(job.job_id, "Queue is full")
-        rmtree(job_dir, ignore_errors=True)
-
-        raise HTTPException(
-            status_code=503,
-            detail="Processing queue is full",
-        ) from exc
-
-    try:
-        app.state.worker.submit(
-            lambda: execute_job(
-                registry,
-                job.job_id,
-                lambda report: process_video(input_path, report),
-            )
-        )
-
-    except Full as exc:
-        registry.fail(job.job_id, "Queue is full")
-        rmtree(job_dir, ignore_errors=True)
-
-        raise HTTPException(
-            status_code=503,
-            detail="Processing queue is full",
-        ) from exc
-
     return JobCreated(job_id=job.job_id)
 
 
+@app.get(
+    "/track/{job_id}",
+    response_model=JobResponse,
+)
 @app.get(
     "/jobs/{job_id}",
     response_model=JobResponse,
@@ -171,7 +144,7 @@ def get_result(job_id: str):
             detail="Result is not available",
         )
 
-    result_path = storage_root / job.job_id / "result.video"
+    result_path = storage_root / job.job_id / "result.mp4"
 
     if not result_path.is_file():
         raise HTTPException(
@@ -181,5 +154,5 @@ def get_result(job_id: str):
 
     return FileResponse(
         path=result_path,
-        media_type="application/octet-stream",
+        media_type="video/mp4",
     )

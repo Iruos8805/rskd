@@ -23,6 +23,31 @@ def client(tmp_path, monkeypatch):
         yield test_client
 
 
+@pytest.fixture
+def mock_processor(monkeypatch):
+    calls = []
+
+    def fake_process(input_path, report_progress):
+        calls.append(input_path)
+
+        report_progress(10.0)
+
+        output_path = input_path.parent / "result.mp4"
+        output_path.write_bytes(b"encoded video content")
+
+        report_progress(90.0)
+
+        return f"/results/{input_path.parent.name}"
+
+    monkeypatch.setattr(
+        service,
+        "process_video",
+        fake_process,
+    )
+
+    return calls
+
+
 def test_health(client):
     response = client.get("/health")
 
@@ -58,7 +83,7 @@ def test_invalid_upload(client):
     assert response.status_code == 400
 
 
-def test_valid_upload(client, monkeypatch):
+def test_valid_upload(client, monkeypatch, mock_processor):
     monkeypatch.setattr(
         service,
         "validate_video",
@@ -93,16 +118,13 @@ def test_valid_upload(client, monkeypatch):
     assert status_response.json()["progress"] == 100.0
     assert status_response.json()["result_url"] == f"/results/{job_id}"
 
-    output_path = service.storage_root / job_id / "result.video"
-    assert output_path.read_bytes() == b"example video content"
+    output_path = service.storage_root / job_id / "result.mp4"
+    assert output_path.read_bytes() == b"encoded video content"
 
-    input_path = (
-        service.storage_root
-        / job_id
-        / "input.video"
-    )
+    input_path = service.storage_root / job_id / "input.video"
 
     assert input_path.read_bytes() == b"example video content"
+    assert mock_processor == [input_path]
 
 
 def test_worker_lifecycle():
@@ -158,7 +180,7 @@ def test_result_missing_file(client):
     assert response.status_code == 404
 
 
-def test_result_download(client, monkeypatch):
+def test_result_download(client, monkeypatch, mock_processor):
     monkeypatch.setattr(
         service,
         "validate_video",
@@ -187,4 +209,41 @@ def test_result_download(client, monkeypatch):
     result = client.get(f"/results/{job_id}")
 
     assert result.status_code == 200
-    assert result.content == content
+    assert result.content == b"encoded video content"
+    assert result.headers["content-type"] == "video/mp4"
+
+
+def test_single_job_submission(client, monkeypatch, mock_processor):
+    monkeypatch.setattr(
+        service,
+        "validate_video",
+        lambda path: None,
+    )
+
+    worker = service.app.state.worker
+    original_submit = worker.submit
+    submissions = []
+
+    def counted_submit(task):
+        submissions.append(task)
+        original_submit(task)
+
+    monkeypatch.setattr(worker, "submit", counted_submit)
+
+    response = client.post(
+        "/track",
+        files={
+            "file": (
+                "example.mp4",
+                b"example video content",
+                "video/mp4",
+            ),
+        },
+    )
+
+    assert response.status_code == 202
+
+    worker.wait()
+
+    assert len(submissions) == 1
+    assert len(mock_processor) == 1

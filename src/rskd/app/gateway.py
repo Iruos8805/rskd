@@ -121,11 +121,13 @@ async def forward_request(request: Request, path: str):
     )
 
 
+@app.post("/track")
 @app.post("/uploads")
 async def upload_video(request: Request):
     return await forward_request(request, "/uploads")
 
 
+@app.get("/track/{job_id}")
 @app.get("/jobs/{job_id}")
 async def get_job(request: Request, job_id: str):
     return await forward_request(
