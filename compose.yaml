@@ -2,14 +2,8 @@ services:
   gateway:
     build:
       context: .
-    image: rskd:local
-    command:
-      - uvicorn
-      - rskd.app.gateway:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
+      target: gateway
+    image: rskd-gateway:local
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -19,14 +13,10 @@ services:
         condition: service_healthy
 
   processing:
-    image: rskd:local
-    command:
-      - uvicorn
-      - rskd.app.service:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8001"
+    build:
+      context: .
+      target: processing
+    image: rskd-processing:local
     volumes:
       - job_outputs:/app/outputs/jobs
     healthcheck:
@@ -34,11 +24,11 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"
+        - "import json, urllib.request; response = json.load(urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)); assert response['ready'] is True"
       interval: 5s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 30s
 
 volumes:
   job_outputs:
