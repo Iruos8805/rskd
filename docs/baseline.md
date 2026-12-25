@@ -86,3 +86,24 @@ These are single-run tracking-only measurements. They exclude detection inferenc
 - Tracker configuration: `configs/tracker/baseline.yaml`
 - Dataset configuration: `configs/dataset/mot17.yaml`
 - Experiment configuration: `configs/experiment/baseline.yaml`
+
+## Detection availability and recall
+
+| Property | MOT17-02 | MOT17-05 |
+|---|---:|---:|
+| Pedestrian annotations | 18581 | 6917 |
+| Input detections | 8186 | 3848 |
+| True positives | 6390 | 3462 |
+| False negatives | 12191 | 3455 |
+| Count-based recall ceiling (%) | 44.06 | 55.63 |
+| Actual CLEAR recall (%) | 34.39 | 50.05 |
+| Relative ceiling achievement (%) | 78.05 | 89.97 |
+
+The count-based ceiling assumes every input detection
+could correspond to a valid pedestrian annotation.
+
+It is a loose upper bound for observed-only tracking,
+not measured detector recall or an official TrackEval metric.
+
+The difference between the ceiling and actual recall
+cannot be attributed exclusively to association errors.
