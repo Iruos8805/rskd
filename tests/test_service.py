@@ -1,8 +1,27 @@
+from unittest.mock import Mock
+
 import pytest
 from fastapi.testclient import TestClient
 
 from rskd.app import service
 from rskd.app.jobs import JobRegistry
+from rskd.app.schemas import (
+    ProcessingResult,
+    TrackSummaryResponse,
+)
+
+
+@pytest.fixture(autouse=True)
+def mock_detector(monkeypatch):
+    detector = Mock()
+
+    monkeypatch.setattr(
+        service,
+        "ONNXPersonDetector",
+        lambda **kwargs: detector,
+    )
+
+    return detector
 
 
 @pytest.fixture
@@ -24,10 +43,11 @@ def client(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def mock_processor(monkeypatch):
+def mock_processor(monkeypatch, mock_detector):
     calls = []
 
-    def fake_process(input_path, report_progress):
+    def fake_process(input_path, report_progress, detector):
+        assert detector is mock_detector
         calls.append(input_path)
 
         report_progress(10.0)
@@ -37,7 +57,16 @@ def mock_processor(monkeypatch):
 
         report_progress(90.0)
 
-        return f"/results/{input_path.parent.name}"
+        return ProcessingResult(
+            result_url=f"/results/{input_path.parent.name}",
+            tracks=[
+                TrackSummaryResponse(
+                    track_id=1,
+                    first_seen=0.0,
+                    last_seen=5.5,
+                )
+            ],
+        )
 
     monkeypatch.setattr(
         service,
@@ -53,7 +82,7 @@ def test_health(client):
 
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
-    assert response.json()["ready"] is False
+    assert response.json()["ready"] is True
 
 
 def test_unknown_job(client):
@@ -125,6 +154,14 @@ def test_valid_upload(client, monkeypatch, mock_processor):
 
     assert input_path.read_bytes() == b"example video content"
     assert mock_processor == [input_path]
+
+    assert status_response.json()["tracks"] == [
+        {
+            "track_id": 1,
+            "first_seen": 0.0,
+            "last_seen": 5.5,
+        }
+    ]
 
 
 def test_worker_lifecycle():

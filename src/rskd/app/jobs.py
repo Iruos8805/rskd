@@ -1,7 +1,11 @@
 from threading import Lock
 from uuid import uuid4
 
-from rskd.app.schemas import JobResponse, JobStatus
+from rskd.app.schemas import (
+    JobResponse,
+    JobStatus,
+    TrackSummaryResponse,
+)
 
 
 class JobRegistry:
@@ -58,6 +62,7 @@ class JobRegistry:
         self,
         job_id: str,
         result_url: str,
+        tracks: list[TrackSummaryResponse] | None = None,
     ) -> None:
         with self._lock:
             job = self._jobs[job_id]
@@ -68,6 +73,11 @@ class JobRegistry:
             job.status = JobStatus.COMPLETED
             job.progress = 100.0
             job.result_url = result_url
+
+            job.tracks = [
+                track.model_copy(deep=True)
+                for track in (tracks or [])
+            ]
 
     def fail(self, job_id: str, error: str) -> None:
         with self._lock:

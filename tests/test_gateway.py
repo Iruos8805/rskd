@@ -73,3 +73,33 @@ def test_upstream_unavailable(client, monkeypatch):
     response = client.get("/health")
 
     assert response.status_code == 503
+
+
+
+def test_track_summary_forwarding(client, monkeypatch):
+    def handler(request):
+        assert request.url.path == "/jobs/example"
+
+        return httpx.Response(
+            200,
+            headers={"content-type": "application/json"},
+            stream=httpx.ByteStream(
+                b'{"status":"completed",'
+                b'"tracks":[{"track_id":1,'
+                b'"first_seen":0.0,"last_seen":5.5}]}'
+            ),
+        )
+
+    install_transport(monkeypatch, handler)
+
+    response = client.get("/track/example")
+
+    assert response.status_code == 200
+
+    assert response.json()["tracks"] == [
+        {
+            "track_id": 1,
+            "first_seen": 0.0,
+            "last_seen": 5.5,
+        }
+    ]

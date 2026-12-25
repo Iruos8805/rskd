@@ -2,11 +2,15 @@ import logging
 from collections.abc import Callable
 
 from rskd.app.jobs import JobRegistry
+from rskd.app.schemas import ProcessingResult
 
 logger = logging.getLogger(__name__)
 
 ProgressCallback = Callable[[float], None]
-Processor = Callable[[ProgressCallback], str]
+Processor = Callable[
+    [ProgressCallback],
+    ProcessingResult | str,
+]
 
 
 def execute_job(
@@ -20,8 +24,16 @@ def execute_job(
         registry.update_progress(job_id, progress)
 
     try:
-        result_url = processor(report_progress)
-        registry.complete(job_id, result_url)
+        result = processor(report_progress)
+
+        if isinstance(result, str):
+            registry.complete(job_id, result)
+        else:
+            registry.complete(
+                job_id,
+                result.result_url,
+                result.tracks,
+            )
 
     except Exception:
         logger.exception("Job %s failed", job_id)

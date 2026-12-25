@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from os import getenv
 from pathlib import Path
 from queue import Full
 from shutil import rmtree
@@ -13,17 +14,36 @@ from rskd.app.schemas import JobCreated, JobResponse
 from rskd.app.storage import save_upload
 from rskd.app.validation import validate_video
 from rskd.app.worker import BackgroundWorker
+from rskd.detection.onnx import ONNXPersonDetector
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    model_path = Path(
+        getenv(
+            "RSKD_MODEL_PATH",
+            "models/ssd_mobilenet_v1.onnx",
+        )
+    )
+
+    application.state.ready = False
+
+    detector = ONNXPersonDetector(
+        model_path=model_path,
+        confidence_threshold=0.5,
+    )
+
     worker = BackgroundWorker(max_pending=4)
     worker.start()
+
+    application.state.detector = detector
     application.state.worker = worker
+    application.state.ready = True
 
     try:
         yield
     finally:
+        application.state.ready = False
         worker.shutdown()
 
 
@@ -42,7 +62,7 @@ def health():
     return {
         "status": "ok",
         "version": app.version,
-        "ready": False,
+        "ready": getattr(app.state, "ready", False),
     }
 
 
@@ -92,7 +112,11 @@ def upload_video(file: UploadFile):
             lambda: execute_job(
                 registry,
                 job.job_id,
-                lambda report: process_video(input_path, report),
+                lambda report: process_video(
+                    input_path=input_path,
+                    report_progress=report,
+                    detector=app.state.detector,
+                ),
             )
         )
 
