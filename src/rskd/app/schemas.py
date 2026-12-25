@@ -1,0 +1,23 @@
+from enum import Enum
+
+from pydantic import BaseModel, Field
+
+
+class JobStatus(str, Enum):
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class JobCreated(BaseModel):
+    job_id: str
+    status: JobStatus = JobStatus.QUEUED
+
+
+class JobResponse(BaseModel):
+    job_id: str
+    status: JobStatus
+    progress: float = Field(default=0.0, ge=0.0, le=100.0)
+    error: str | None = None
+    result_url: str | None = None
