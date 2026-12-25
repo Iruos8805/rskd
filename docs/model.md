@@ -30,5 +30,12 @@ CPU inference has been successfully tested locally.
 
 ## Licensing
 
-The upstream model card and README contain inconsistent
-license information. Redistribution terms require verification.
+The Hugging Face repository declares Apache-2.0 licensing.
+The README contains an MIT SPDX identifier, which may apply
+specifically to the documentation.
+
+A standalone LICENSE file was unavailable at the checked
+upstream path. Model weight redistribution terms have not
+been independently verified.
+
+The model binary is excluded from version control.
