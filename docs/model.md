@@ -39,3 +39,103 @@ upstream path. Model weight redistribution terms have not
 been independently verified.
 
 The model binary is excluded from version control.
+
+## Automatic provisioning
+
+The model is automatically provisioned during the Docker
+processing image build using `scripts/download_model.py`.
+
+The provisioning script:
+
+- Downloads the model from the documented upstream source.
+- Verifies the expected SHA-256 checksum.
+- Uses a temporary file to avoid incomplete model files.
+- Rejects downloads with an incorrect checksum.
+- Reuses an existing model if its checksum is valid.
+
+The Dockerfile defines three build stages:
+
+- `base`: shared application environment and dependencies.
+- `gateway`: API gateway and web interface.
+- `processing`: detection and tracking service with the model.
+
+The processing container uses:
+
+`RSKD_MODEL_PATH=/app/models/ssd_mobilenet_v1.onnx`
+
+The gateway image does not contain the model binary.
+
+Internet access is required for the initial image build.
+The model is available inside the processing image after
+a successful build.
+
+## Docker verification — December 25, 2026
+
+- Processing container started successfully.
+- Model checksum inside the container matched the expected value.
+- Model absence from the gateway container was verified.
+- The processing service reported readiness.
+- End-to-end CPU inference and tracking succeeded.
+- Repeated video uploads succeeded.
+- Invalid video duration was correctly rejected.
+
+Observed post-processing container memory usage:
+
+| Container | Memory |
+|---|---:|
+| Gateway | 46.05 MiB |
+| Processing | 316.10 MiB |
+| Combined | 362.15 MiB |
+
+These are post-processing observations, not peak memory
+measurements or verification under an enforced 8 GB limit.
+
+## Automatic provisioning
+
+The model is automatically provisioned during the Docker
+processing image build using `scripts/download_model.py`.
+
+The provisioning script:
+
+- Downloads the model from the documented upstream source.
+- Verifies the expected SHA-256 checksum.
+- Uses a temporary file to avoid incomplete model files.
+- Rejects downloads with an incorrect checksum.
+- Reuses an existing model if its checksum is valid.
+
+The Dockerfile defines three build stages:
+
+- `base`: shared application environment and dependencies.
+- `gateway`: API gateway and web interface.
+- `processing`: detection and tracking service with the model.
+
+The processing container uses:
+
+`RSKD_MODEL_PATH=/app/models/ssd_mobilenet_v1.onnx`
+
+The gateway image does not contain the model binary.
+
+Internet access is required for the initial image build.
+The model is available inside the processing image after
+a successful build.
+
+## Docker verification — December 25, 2026
+
+- Processing container started successfully.
+- Model checksum inside the container matched the expected value.
+- Model absence from the gateway container was verified.
+- The processing service reported readiness.
+- End-to-end CPU inference and tracking succeeded.
+- Repeated video uploads succeeded.
+- Invalid video duration was correctly rejected.
+
+Observed post-processing container memory usage:
+
+| Container | Memory |
+|---|---:|
+| Gateway | 46.05 MiB |
+| Processing | 316.10 MiB |
+| Combined | 362.15 MiB |
+
+These are post-processing observations, not peak memory
+measurements or verification under an enforced 8 GB limit.
