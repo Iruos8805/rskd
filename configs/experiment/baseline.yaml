@@ -1,5 +1,5 @@
 name: baseline
 split: tuning
 
-predictions_dir: ${hydra:runtime.cwd}/outputs/${tracker.name}
-evaluation_dir: ${hydra:runtime.cwd}/outputs/evaluation/${experiment.split}
+predictions_dir: ${hydra:runtime.cwd}/outputs/predictions/${experiment.split}/${tracker.name}
+evaluation_dir: ${hydra:runtime.cwd}/outputs/evaluation/${experiment.split}/${tracker.name}
