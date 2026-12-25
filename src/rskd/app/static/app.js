@@ -60,6 +60,56 @@ const outputPreview = document.getElementById("output-preview");
 const progress = document.getElementById("progress");
 const download = document.getElementById("download");
 
+const trackRegistry = document.getElementById("track-registry");
+const trackCount = document.getElementById("track-count");
+const trackRows = document.getElementById("track-rows");
+const emptyTracks = document.getElementById("empty-tracks");
+const trackTableWrapper = document.getElementById("track-table-wrapper");
+
+
+function formatSeconds(seconds) {
+    return `${seconds.toFixed(2)} s`;
+}
+
+
+function renderTracks(tracks) {
+    trackRows.replaceChildren();
+
+    const sortedTracks = [...tracks].sort(
+        (a, b) => a.track_id - b.track_id
+    );
+
+    trackCount.textContent = String(
+        sortedTracks.length
+    ).padStart(3, "0");
+
+    emptyTracks.hidden = sortedTracks.length !== 0;
+    trackTableWrapper.hidden = sortedTracks.length === 0;
+
+    for (const track of sortedTracks) {
+        const row = document.createElement("tr");
+
+        const values = [
+            `ID ${String(track.track_id).padStart(3, "0")}`,
+            formatSeconds(track.first_seen),
+            formatSeconds(track.last_seen),
+            formatSeconds(
+                track.last_seen - track.first_seen
+            )
+        ];
+
+        for (const value of values) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        }
+
+        trackRows.appendChild(row);
+    }
+
+    trackRegistry.hidden = false;
+}
+
 function setState(state, message) {
     document.body.dataset.state = state;
     status.textContent = message;
@@ -67,6 +117,12 @@ function setState(state, message) {
 
 function resetResult() {
     progress.value = 0;
+
+    trackRegistry.hidden = true;
+    trackRows.replaceChildren();
+    trackCount.textContent = "000";
+    emptyTracks.hidden = true;
+    trackTableWrapper.hidden = false;
 
     outputPreview.pause();
     outputPreview.removeAttribute("src");
@@ -171,8 +227,10 @@ async function submitVideo() {
 
         outputPreview.src = job.result_url;
 
+        renderTracks(job.tracks ?? []);
+
         download.href = job.result_url;
-        download.download = "processed-record.mp4";
+        download.download = "tracked-record.mp4";
         download.hidden = false;
 
         progress.value = 100;

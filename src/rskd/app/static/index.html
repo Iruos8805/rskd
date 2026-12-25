@@ -101,11 +101,40 @@
 
             <a id="download" hidden>DOWNLOAD RECORD</a>
         </section>
+        <section class="panel" id="track-registry" hidden>
+            <h3>05 / IDENTITY REGISTRY</h3>
+
+            <div class="registry-summary">
+                <span>CONFIRMED TRACK IDS</span>
+                <strong id="track-count">0</strong>
+            </div>
+
+            <p id="empty-tracks" hidden>
+                NO CONFIRMED TRACKS IN THIS RECORD.
+            </p>
+
+            <div class="table-wrapper" id="track-table-wrapper">
+                <table class="track-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">TRACK ID</th>
+                            <th scope="col">FIRST SEEN</th>
+                            <th scope="col">LAST SEEN</th>
+                            <th scope="col">TIME SPAN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="track-rows"></tbody>
+                </table>
+            </div>
+
+            <p class="registry-note">
+                Track IDs are local to this record.
+                Time span does not imply continuous visibility.
+            </p>
+        </section>
     </main>
 
-    <footer>
-        WAR IS PEACE · FREEDOM IS SLAVERY · IGNORANCE IS STRENGTH
-    </footer>
 
 </body>
 </html>

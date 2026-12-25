@@ -255,3 +255,77 @@ footer {
         animation: none !important;
     }
 }
+
+
+.registry-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--red);
+    background: #211917;
+}
+
+.registry-summary span {
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+#track-count {
+    font-size: 32px;
+    color: var(--ivory);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.track-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.track-table th,
+.track-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.track-table th {
+    position: sticky;
+    top: 0;
+    background: #211917;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.track-table td:first-child {
+    color: #e16b61;
+    font-weight: bold;
+}
+
+.track-table tbody tr:hover {
+    background: #241715;
+}
+
+.registry-note {
+    margin: 16px 0 0;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+#empty-tracks {
+    padding: 16px;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
