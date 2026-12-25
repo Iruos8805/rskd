@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Brother | Ministry of Vision</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body data-state="idle">
+
+    <header>
+        <p class="eyebrow">OCEANIA // MINISTRY OF VISION</p>
+
+        <svg class="eye" viewBox="0 0 400 220"
+             role="img" aria-label="Big Brother eye">
+
+            <defs>
+                <clipPath id="eye-clip">
+                    <path d="M15 110 Q200 -70 385 110
+                             Q200 290 15 110 Z"/>
+                </clipPath>
+
+                <radialGradient id="iris">
+                    <stop offset="0%" stop-color="#151515"/>
+                    <stop offset="65%" stop-color="#b52d28"/>
+                    <stop offset="100%" stop-color="#42100e"/>
+                </radialGradient>
+            </defs>
+
+            <g class="eye-body">
+                <path class="eye-outline"
+                      d="M15 110 Q200 -70 385 110
+                         Q200 290 15 110 Z"/>
+
+                <g clip-path="url(#eye-clip)">
+                    <circle cx="200" cy="110" r="75"
+                            fill="url(#iris)"/>
+
+                    <g id="iris-lines"></g>
+
+                    <circle class="pupil"
+                            cx="200" cy="110" r="35"
+                            fill="#080808"/>
+
+                    <circle cx="181" cy="88" r="10"
+                            fill="#e0d5bd" opacity="0.85"/>
+                </g>
+            </g>
+        </svg>
+
+        <h1>BIG BROTHER</h1>
+        <h2>IS WATCHING YOU.</h2>
+    </header>
+
+    <main>
+        <div class="terminal-bar">
+            <span>● TERMINAL ONLINE</span>
+            <span>UNIT 001</span>
+        </div>
+
+        <section class="panel">
+            <h3>01 / INPUT ARCHIVE</h3>
+
+            <label class="upload-area" for="video-input">
+                <span class="upload-symbol">↑</span>
+                <strong>INSERT VIDEO RECORD</strong>
+                <span id="file-name">Maximum duration: 20 seconds</span>
+            </label>
+
+            <input id="video-input" type="file" accept="video/*">
+
+            <button id="submit-button" disabled>
+                INITIATE PROCESSING
+            </button>
+        </section>
+
+        <section class="video-grid">
+            <article class="panel">
+                <h3>02 / ORIGINAL RECORD</h3>
+                <video id="input-preview" controls></video>
+            </article>
+
+            <article class="panel">
+                <h3>03 / PROCESSED RECORD</h3>
+                <video id="output-preview" controls></video>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h3>04 / SYSTEM STATUS</h3>
+
+            <progress id="progress" value="0" max="100"></progress>
+
+            <p id="status" role="status">
+                AWAITING INPUT RECORD...
+            </p>
+
+            <p id="error" role="alert" hidden></p>
+
+            <a id="download" hidden>DOWNLOAD RECORD</a>
+        </section>
+    </main>
+
+    <footer>
+        WAR IS PEACE · FREEDOM IS SLAVERY · IGNORANCE IS STRENGTH
+    </footer>
+
+</body>
+</html>

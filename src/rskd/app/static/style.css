@@ -1,0 +1,257 @@
+:root {
+    --black: #111110;
+    --red: #a92d27;
+    --ivory: #d9cfb5;
+    --muted: #918976;
+    --border: #494438;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: var(--ivory);
+    font-family: "Courier New", monospace;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    background: repeating-linear-gradient(
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.12) 4px
+    );
+}
+
+header {
+    text-align: center;
+    padding: 32px 20px 24px;
+    background: radial-gradient(
+        ellipse at center,
+        #361614,
+        var(--black) 70%
+    );
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 4px;
+}
+
+.eye {
+    display: block;
+    width: min(100%, 430px);
+    margin: 10px auto;
+    filter: drop-shadow(0 0 25px #a92d2744);
+}
+
+.eye-outline {
+    fill: var(--ivory);
+    stroke: var(--red);
+    stroke-width: 5;
+}
+
+.eye-body,
+.pupil {
+    transform-origin: center;
+    transform-box: fill-box;
+}
+
+.eye-body {
+    animation: blink 7s infinite;
+}
+
+.pupil {
+    transition: transform 0.4s;
+}
+
+@keyframes blink {
+    0%, 45%, 49%, 100% {
+        transform: scaleY(1);
+    }
+
+    47% {
+        transform: scaleY(0.03);
+    }
+}
+
+@keyframes pulse {
+    50% {
+        filter: drop-shadow(0 0 35px #d93229);
+    }
+}
+
+body[data-state="selected"] .pupil {
+    transform: scale(1.3);
+}
+
+body[data-state="processing"] .eye {
+    animation: pulse 1.5s infinite;
+}
+
+body[data-state="completed"] .eye-body {
+    animation: none;
+}
+
+body[data-state="failed"] .eye-body {
+    animation: none;
+    transform: scaleY(0.03);
+}
+
+h1 {
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(42px, 8vw, 86px);
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+h2 {
+    color: var(--red);
+    letter-spacing: 5px;
+    margin: 8px 0;
+    font-size: clamp(18px, 3vw, 30px);
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.terminal-bar {
+    border-top: 4px solid var(--red);
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    color: var(--red);
+    font-size: 13px;
+}
+
+.panel {
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #181715;
+}
+
+h3 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border: 1px dashed var(--muted);
+    padding: 30px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.upload-area:hover {
+    border-color: var(--red);
+    background: #241715;
+}
+
+.upload-symbol {
+    color: var(--red);
+    font-size: 42px;
+}
+
+#file-name {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.upload-area:focus-within,
+label:has(+ input:focus-visible) {
+    outline: 2px solid var(--ivory);
+}
+
+button,
+#download {
+    display: block;
+    background: var(--red);
+    color: var(--ivory);
+    border: none;
+    padding: 16px;
+    width: 100%;
+    margin-top: 15px;
+    font: bold 14px "Courier New", monospace;
+    letter-spacing: 2px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #080808;
+}
+
+progress {
+    width: 100%;
+    height: 12px;
+    border: none;
+    accent-color: var(--red);
+}
+
+#error {
+    color: #ff7770;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+footer {
+    padding: 24px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+@media (max-width: 650px) {
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eye,
+    .eye-body {
+        animation: none !important;
+    }
+}
