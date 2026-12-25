@@ -80,7 +80,7 @@ These are single-run tracking-only measurements. They exclude detection inferenc
 
 ## Output locations
 
-- Predictions: `outputs/baseline/`
+- Predictions: `outputs/predictions/tuning/baseline/`
 - Detailed evaluation: `outputs/evaluation/tuning/baseline/pedestrian_detailed.csv`
 - Combined evaluation: `outputs/evaluation/tuning/baseline/pedestrian_summary.txt`
 - Tracker configuration: `configs/tracker/baseline.yaml`
