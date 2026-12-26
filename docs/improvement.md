@@ -94,3 +94,53 @@ evaluation. No further parameter selection will be
 performed using the held-out sequences.
 
 Generalization remains to be evaluated.
+
+## Held-out evaluation
+
+The frozen baseline and improved configurations were
+evaluated on MOT17-04-FRCNN and MOT17-10-FRCNN using
+identical input detections and evaluation settings.
+
+| Sequence | Tracker | HOTA | IDF1 | MOTA | IDSW |
+|---|---|---:|---:|---:|---:|
+| MOT17-04 | Baseline | 51.953 | 59.818 | 54.421 | 52 |
+| MOT17-04 | Improved | 52.070 | 59.905 | 54.688 | 52 |
+| MOT17-10 | Baseline | 39.757 | 43.972 | 49.513 | 264 |
+| MOT17-10 | Improved | 39.332 | 43.095 | 47.683 | 260 |
+| Combined | Baseline | 49.501 | 56.289 | 53.378 | 316 |
+| Combined | Improved | 49.466 | 56.094 | 53.199 | 312 |
+
+### Additional metrics
+
+| Metric | Baseline | Improved |
+|---|---:|---:|
+| Combined recall (%) | 55.394 | 55.904 |
+| Combined precision (%) | 97.375 | 96.232 |
+| Combined fragmentation | 450 | 408 |
+
+### Interpretation
+
+The improved tracker reduces combined identity switches
+by 1.27% and fragmentation by 9.33%, while increasing
+recall by 0.510 percentage points.
+
+On the moving-camera sequence, identity switches decrease
+from 264 to 260 and fragmentation decreases from 312
+to 293.
+
+However, moving-camera HOTA, IDF1, MOTA and precision
+decrease. This demonstrates a trade-off between tracking
+continuity and tracking accuracy.
+
+The results are consistent with the possibility that
+prediction output introduces inaccurate bounding boxes
+under camera motion. Individual failure cases require
+further inspection to establish their causes.
+
+The improvement is therefore not universally superior
+to the baseline.
+
+No parameters were changed after held-out evaluation.
+
+Full numerical results are preserved in
+experiments/results/metrics.csv.
