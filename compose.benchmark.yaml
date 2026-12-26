@@ -1,0 +1,8 @@
+services:
+  gateway:
+    mem_limit: 512m
+    memswap_limit: 512m
+
+  processing:
+    mem_limit: 7100m
+    memswap_limit: 7100m
