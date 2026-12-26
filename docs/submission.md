@@ -2,7 +2,7 @@
 
 Deadline: December 26, 2026, 9 PM IST.
 
-Last updated: December 25, 2026.
+Last updated: December 26, 2026.
 
 ## Completed
 
@@ -46,34 +46,34 @@ Last updated: December 25, 2026.
 - [x] Structured job result and integration tests
 - [x] Reproducible local sample preparation script
 
-## Outstanding
+## Final completion checklist
 
 ### Tracking quality and evaluation
 
-- [ ] Investigate baseline recall limitations
-- [ ] Implement improved tracker
-- [ ] Compare baseline and improvement on tuning sequences
-- [ ] Freeze tracker configuration before held-out evaluation
-- [ ] Evaluate both versions on held-out sequences
-- [ ] Report HOTA, IDF1, MOTA and ID switches
-- [ ] Document three ID-switch case studies
-- [ ] Produce final results table
-- [ ] Integrate selected tracker into the deployed application
+- [x] Investigate baseline recall limitations
+- [x] Implement improved tracker
+- [x] Compare baseline and improvement on tuning sequences
+- [x] Freeze tracker configuration before held-out evaluation
+- [x] Evaluate both versions on held-out sequences
+- [x] Report HOTA, IDF1, MOTA and ID switches
+- [x] Document three ID-switch case studies
+- [x] Produce final results table
+- [x] Integrate selected tracker into the deployed application
 
 ### Performance and deployment
 
-- [ ] Measure end-to-end processing speed
-- [ ] Measure active CPU and peak memory consumption
-- [ ] Verify operation under the 8 GB memory constraint
+- [x] Measure end-to-end processing speed
+- [x] Measure active CPU and peak memory consumption
+- [x] Verify operation under the 8 GB memory constraint
 - [ ] Provide shareable sample inputs
-- [ ] Verify required API endpoints
+- [x] Verify required API endpoints
 - [ ] Fresh-clone verification using Docker Compose
 - [ ] Final automated regression checks
 
 ### Submission materials
 
-- [ ] Final README
-- [ ] Five scaling answers
+- [x] Final README
+- [x] Five scaling answers
 - [ ] Record 5-8 minute walkthrough video
 - [ ] Verify submission links and repository accessibility
 - [ ] Final submission
@@ -99,12 +99,11 @@ be conflated when interpreting the results.
 
 ## Current limitations
 
-- Baseline tracking recall requires further investigation.
+- Tracking recall remains limited by detection availability and association errors.
 - Missed detections cannot always be recovered by association.
 - Camera motion and occlusion can cause identity fragmentation.
-- Improved tracker results have not yet been established.
-- Post-processing memory observations do not establish peak
-  resource consumption.
+- The improved tracker reduces identity switches and fragmentation but introduces accuracy trade-offs.
+- Active container peak memory has been measured on one sample; results do not establish performance for all inputs.
 - Fresh-clone deployment verification remains outstanding.
 - Job metadata is currently maintained in memory.
 - Model redistribution terms have not been independently
@@ -120,3 +119,19 @@ video download and pedestrian identity summaries.
 
 The remaining work focuses on tracking quality, controlled
 evaluation, resource benchmarking and submission materials.
+
+
+## December 26 checkpoint
+
+- Improved tracker configuration frozen before held-out evaluation.
+- Baseline and improved held-out results recorded.
+- Three identity-switch case studies documented.
+- Improved tracker integrated into the deployed application.
+- CPU and memory benchmarks completed under container memory limits.
+- Association scaling benchmark completed.
+- Five scaling answers documented.
+- Final README prepared.
+
+The remaining work consists of sample availability verification,
+fresh-clone deployment verification, final regression checks,
+walkthrough recording and submission.
