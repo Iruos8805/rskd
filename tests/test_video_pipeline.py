@@ -125,3 +125,51 @@ def test_track_ids_reset_between_videos(
 
         assert len(result.tracks) == 1
         assert result.tracks[0].track_id == 1
+
+
+class MissingFinalFrameDetector(MovingPersonDetector):
+    def detect(self, frame_id, frame):
+        if frame_id == 10:
+            return []
+
+        return super().detect(frame_id, frame)
+
+
+def test_prediction_output_preserves_observation_timestamp(
+    sample_video,
+    tmp_path,
+    monkeypatch,
+):
+    from rskd.video import pipeline
+
+    emitted_frames = []
+
+    def capture_annotations(frame, frame_id, results):
+        if results:
+            emitted_frames.append(frame_id)
+
+    monkeypatch.setattr(
+        pipeline,
+        "annotate_frame",
+        capture_annotations,
+    )
+
+    result = track_video(
+        input_path=sample_video,
+        output_path=tmp_path / "predicted.mp4",
+        detector=MissingFinalFrameDetector(),
+        report_progress=lambda _: None,
+        max_prediction_gap=1,
+        recovery_max_gap=10,
+        recovery_min_iou=0.5,
+    )
+
+    assert emitted_frames == list(range(3, 11))
+
+    assert len(result.tracks) == 1
+
+    track = result.tracks[0]
+
+    assert track.track_id == 1
+    assert track.first_seen == pytest.approx(0.0)
+    assert track.last_seen == pytest.approx(0.8)

@@ -30,6 +30,12 @@ def process_video(
             output_path=annotated_path,
             detector=detector,
             report_progress=report_tracking_progress,
+            min_iou=0.3,
+            min_hits=3,
+            max_age=30,
+            max_prediction_gap=1,
+            recovery_max_gap=10,
+            recovery_min_iou=0.5,
         )
 
         encode_for_browser(

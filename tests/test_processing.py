@@ -63,3 +63,46 @@ def test_process_video(tmp_path):
     assert progress[0] == 5.0
     assert progress[-1] == 99.0
     assert progress == sorted(progress)
+
+
+def test_process_video_uses_improved_tracker(
+    tmp_path,
+    monkeypatch,
+):
+    from rskd.app import processing
+    from rskd.video.pipeline import VideoTrackingResult
+
+    captured = {}
+
+    def fake_track_video(**kwargs):
+        captured.update(kwargs)
+
+        return VideoTrackingResult(
+            frames_processed=10,
+            tracks=(),
+        )
+
+    monkeypatch.setattr(
+        processing,
+        "track_video",
+        fake_track_video,
+    )
+
+    monkeypatch.setattr(
+        processing,
+        "encode_for_browser",
+        lambda *_: None,
+    )
+
+    process_video(
+        input_path=tmp_path / "input.mp4",
+        report_progress=lambda _: None,
+        detector=FakeDetector(),
+    )
+
+    assert captured["min_iou"] == 0.3
+    assert captured["min_hits"] == 3
+    assert captured["max_age"] == 30
+    assert captured["max_prediction_gap"] == 1
+    assert captured["recovery_max_gap"] == 10
+    assert captured["recovery_min_iou"] == 0.5

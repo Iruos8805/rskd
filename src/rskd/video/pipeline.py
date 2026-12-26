@@ -33,6 +33,9 @@ def track_video(
     min_iou: float = 0.3,
     min_hits: int = 3,
     max_age: int = 30,
+    max_prediction_gap: int = 0,
+    recovery_max_gap: int = 0,
+    recovery_min_iou: float = 0.3,
 ) -> VideoTrackingResult:
 
     if input_path.resolve() == output_path.resolve():
@@ -46,6 +49,9 @@ def track_video(
         min_iou=min_iou,
         min_hits=min_hits,
         max_age=max_age,
+        max_prediction_gap=max_prediction_gap,
+        recovery_max_gap=recovery_max_gap,
+        recovery_min_iou=recovery_min_iou,
     )
 
     summaries: dict[int, TrackSummary] = {}
