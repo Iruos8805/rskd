@@ -16,10 +16,8 @@ def main(cfg: DictConfig) -> None:
 
     split = cfg.experiment.split
 
-    if split != "tuning":
-        raise ValueError(
-            "Only tuning sequences are enabled at this stage"
-        )
+    if split not in {"tuning", "testing"}:
+        raise ValueError(f"Unsupported dataset split: {split}")
 
     labels_dir = Path(cfg.dataset.labels_dir)
     predictions_dir = Path(cfg.experiment.predictions_dir)
