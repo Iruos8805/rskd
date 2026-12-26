@@ -12,6 +12,8 @@ class Track:
     first_frame: int
     last_frame: int
 
+    last_observed_bbox: BoundingBox = field(init=False)
+
     age: int = 1
     hits: int = 1
     time_since_update: int = 0
@@ -25,6 +27,7 @@ class Track:
 
     def __post_init__(self) -> None:
         self.kalman.initialize(self.bbox)
+        self.last_observed_bbox = self.bbox
 
     @classmethod
     def from_detection(
@@ -47,6 +50,7 @@ class Track:
 
     def update(self, detection: Detection) -> None:
         self.bbox = self.kalman.update(detection.bbox)
+        self.last_observed_bbox = detection.bbox
 
         self.last_frame = detection.frame_id
         self.hits += 1
@@ -65,8 +69,12 @@ class Track:
 
         return self.time_since_update > max_age
 
-    def should_output(self, min_hits: int) -> bool:
+    def should_output(
+        self,
+        min_hits: int,
+        max_prediction_gap: int = 0,
+    ) -> bool:
         return (
             self.is_confirmed(min_hits)
-            and self.time_since_update == 0
+            and self.time_since_update <= max_prediction_gap
         )

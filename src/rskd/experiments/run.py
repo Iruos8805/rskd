@@ -41,6 +41,9 @@ def main(cfg: DictConfig) -> None:
             min_iou=cfg.tracker.min_iou,
             min_hits=cfg.tracker.min_hits,
             max_age=cfg.tracker.max_age,
+            max_prediction_gap=cfg.tracker.max_prediction_gap,
+            recovery_max_gap=cfg.tracker.recovery_max_gap,
+            recovery_min_iou=cfg.tracker.recovery_min_iou,
         )
 
         sequence_info[sequence_name] = result.num_frames

@@ -13,6 +13,9 @@ def run_baseline_experiment(
     min_iou: float = 0.3,
     min_hits: int = 3,
     max_age: int = 30,
+    max_prediction_gap: int = 0,
+    recovery_max_gap: int = 0,
+    recovery_min_iou: float = 0.3,
 ) -> SequenceResult:
 
     sequence_dir = labels_dir / sequence_name
@@ -31,6 +34,9 @@ def run_baseline_experiment(
         min_iou=min_iou,
         min_hits=min_hits,
         max_age=max_age,
+        max_prediction_gap=max_prediction_gap,
+        recovery_max_gap=recovery_max_gap,
+        recovery_min_iou=recovery_min_iou,
     )
 
     output_path = output_dir / f"{sequence_name}.txt"

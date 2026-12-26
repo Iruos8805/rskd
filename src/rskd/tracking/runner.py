@@ -27,6 +27,9 @@ def run_sequence(
     min_iou: float = 0.3,
     min_hits: int = 3,
     max_age: int = 30,
+    max_prediction_gap: int = 0,
+    recovery_max_gap: int = 0,
+    recovery_min_iou: float = 0.3,
 ) -> SequenceResult:
 
     if num_frames < 1:
@@ -38,6 +41,9 @@ def run_sequence(
         min_iou=min_iou,
         min_hits=min_hits,
         max_age=max_age,
+        max_prediction_gap=max_prediction_gap,
+        recovery_max_gap=recovery_max_gap,
+        recovery_min_iou=recovery_min_iou,
     )
 
     results: list[TrackingResult] = []

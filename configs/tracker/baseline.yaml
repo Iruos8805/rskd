@@ -3,3 +3,6 @@ name: baseline
 min_iou: 0.3
 min_hits: 3
 max_age: 30
+max_prediction_gap: 0
+recovery_max_gap: 0
+recovery_min_iou: 0.3
